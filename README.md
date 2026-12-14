@@ -8,6 +8,16 @@
 
 到 [Releases](https://github.com/Mellowkai/numera/releases) 下载 `numera-5.0.apk` 直接安装（Android 6.0+）。
 
+## 界面预览
+
+<p align="center">
+  <img src="docs/screenshots/assets.png" width="19%" alt="资产" />
+  <img src="docs/screenshots/ledger.png" width="19%" alt="记账" />
+  <img src="docs/screenshots/stats-month.png" width="19%" alt="月统计" />
+  <img src="docs/screenshots/stats-week.png" width="19%" alt="周统计" />
+  <img src="docs/screenshots/timer.png" width="19%" alt="专注计时" />
+</p>
+
 ## 功能
 
 - **快速记账**：餐饮、购物、交通、医疗等分类，金额、备注、日期一气呵成
@@ -16,6 +26,7 @@
 - **统计报表**：按月汇总收支，分类占比一清二楚
 - **图片附件**：账单可以附照片，发票、小票随手存
 - **导入导出**：JSON 备份与恢复，数据自己掌控，换机不丢账
+- **专注计时**：计时器 + 近 14 天专注趋势
 - **深色模式**：跟随系统自动切换
 
 ## 技术实现

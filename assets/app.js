@@ -12,16 +12,16 @@
   ];
 
   var EXPENSE_CATS = [
-    { k: '餐饮', e: '🍜', c: '#E0A23C' }, { k: '交通', e: '🚇', c: '#4C8FD1' },
-    { k: '购物', e: '🛍️', c: '#D2708C' }, { k: '娱乐', e: '🎮', c: '#8B7CD8' },
-    { k: '居住', e: '🏠', c: '#4FAE8A' }, { k: '医疗', e: '💊', c: '#DB7676' },
-    { k: '其他', e: '✨', c: '#98A29D' }
+    { k: '餐饮', e: '🍜', c: '#F2C063' }, { k: '交通', e: '🚇', c: '#7FB3E8' },
+    { k: '购物', e: '🛍️', c: '#F09BB4' }, { k: '娱乐', e: '🎮', c: '#B3A6F2' },
+    { k: '居住', e: '🏠', c: '#6FD3A7' }, { k: '医疗', e: '💊', c: '#F29B9B' },
+    { k: '其他', e: '✨', c: '#B9C4BC' }
   ];
 
   var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
   var EMOJI_SET = ['📱','💻','🎧','📷','🎮','⌨️','🖱️','🔋','📺','⌚','🚲','🏠','👓','🪥','📞','💳','🍱','☕','🚇','🛒','🎬','🎫','💊','🐱','📚','✈️','🎁','✨'];
-  var COLOR_SET = ['#5B8DEF','#E0A23C','#4FAE8A','#D2708C','#8B7CD8','#DB7676','#7FA86B','#C08A5E','#5FB0C9','#98A29D'];
+  var COLOR_SET = ['#8FB8F5','#F2C063','#6FD3A7','#F09BB4','#B3A6F2','#F29B9B','#A9D18E','#E3B48C','#8FD3E8','#B9C4BC'];
 
   /* ================= 状态 ================= */
   var db = load();
@@ -50,7 +50,7 @@
     catRange: null,
     catKind: 'item',
     newEmoji: '✨',
-    newColor: '#5B8DEF',
+    newColor: '#8FB8F5',
     editEvent: null,
     editMemo: null,
     catFrom: null,
@@ -308,7 +308,7 @@
 
   function applyTheme() {
     var t = currentTheme();
-    var dark = t === 'dark' || (t === 'auto' && sysDark);
+    var dark = true; /* 仅深色主题 */
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
 
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -575,6 +575,7 @@
   }
 
   function renderTimer() {
+    if (!document.getElementById('timerTime')) return;
     var ms = elapsedMs();
     document.getElementById('timerTime').textContent = hhmmss(ms);
     document.getElementById('timerState').textContent =
@@ -1101,6 +1102,7 @@
       b.textContent = '删除';
     });
 
+    document.body.style.overflow = 'hidden';
     document.getElementById('sheetMask').hidden = false;
     var sheet = document.getElementById('sheet');
 
@@ -1115,6 +1117,7 @@
   }
 
   function closeSheet() {
+    document.body.style.overflow = '';
     document.getElementById('sheetMask').classList.remove('is-open');
     document.getElementById('sheet').classList.remove('is-open');
     setTimeout(function () {
@@ -1408,6 +1411,7 @@
   }
 
   function renderFocusChart() {
+    if (!document.getElementById('focusChart')) return;
     var items = focusData(14);
     document.getElementById('focusChart').innerHTML = barSvg(items);
 
@@ -1446,6 +1450,7 @@
   }
 
   function renderEvents() {
+    if (!document.getElementById('eventStrip')) return;
     var host = document.getElementById('eventStrip');
     var list = db.events || [];
 
@@ -1589,6 +1594,7 @@
 
   /* ================= 备忘录 ================= */
   function renderMemos() {
+    if (!document.getElementById('memoStrip')) return;
     var host = document.getElementById('memoStrip');
     if (!host) return;
     var list = (db.memos || []).slice();
@@ -2506,12 +2512,12 @@
 
   /* ================= 返回键 ================= */
   window.xiaoxuBack = function () {
+    var sheet = document.getElementById('sheet');
+    if (sheet.classList.contains('is-open')) { closeSheet(); return true; }
     if (ui.overlay === 'viewer') { closeViewer(); return true; }
     if (ui.overlay === 'asset') { closeAssetStats(); return true; }
     if (ui.overlay === 'cat') { closeCatDetail(); return true; }
     if (ui.overlay === 'stats') { closeStats(); return true; }
-    var sheet = document.getElementById('sheet');
-    if (sheet.classList.contains('is-open')) { closeSheet(); return true; }
     if (ui.tab !== 'assets') { switchTab('assets'); return true; }
     return false;
   };
@@ -2541,3 +2547,126 @@
     boot();
   }
 })();
+
+/* ===== 液态玻璃交互层 ===== */
+(function () {
+  function buzz(ms) {
+    try { if (window.XiaoXuNative && XiaoXuNative.vibrate) XiaoXuNative.vibrate(ms || 10); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {}
+  }
+  var bar = document.getElementById('tabbar');
+  if (!bar) return;
+  var bubble = document.createElement('div');
+  bubble.className = 'glass-bubble';
+  bar.insertBefore(bubble, bar.firstChild);
+  var tabs = Array.prototype.slice.call(bar.querySelectorAll('.tab'));
+  var cur = 0, x = 0, targetX = 0, vel = 0, dragging = false, dragX = 0, raf = null;
+
+  function tabGeom(i) {
+    var t = tabs[i], br = bar.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    var w = Math.min(tr.width - 34, 132); return { left: tr.left - br.left + (tr.width - w) / 2, width: w };
+  }
+  function place(px, stretch) {
+    var g = tabGeom(cur);
+    bubble.style.width = (g.width + (stretch || 0)) + 'px';
+    bubble.style.transform = 'translateX(' + px + 'px) scaleY(' + (1 - Math.min(.12, Math.abs(stretch || 0) / 420)) + ')';
+  }
+  function spring() {
+    if (dragging) { raf = null; return; }
+    var k = 0.065, damp = 0.80;
+    vel = (vel + (targetX - x) * k) * damp;
+    x += vel;
+    place(x, Math.min(46, Math.abs(vel) * 2.4));
+    if (Math.abs(targetX - x) > 0.4 || Math.abs(vel) > 0.4) raf = requestAnimationFrame(spring);
+    else { x = targetX; place(x, 0); raf = null; }
+  }
+  function go(i, animate) {
+    cur = Math.max(0, Math.min(tabs.length - 1, i));
+    targetX = tabGeom(cur).left;
+    if (!animate) { x = targetX; place(x, 0); return; }
+    if (!raf) raf = requestAnimationFrame(spring);
+  }
+  function syncFromDom() {
+    for (var i = 0; i < tabs.length; i++)
+      if (tabs[i].classList.contains('is-on')) { go(i, true); return; }
+  }
+  new MutationObserver(syncFromDom).observe(bar, { attributes: true, subtree: true, attributeFilter: ['class'] });
+
+  var startX = 0, moved = false;
+  bar.addEventListener('touchstart', function (e) {
+    dragging = true; moved = false;
+    startX = e.touches[0].clientX; dragX = x;
+    if (raf) cancelAnimationFrame(raf), raf = null;
+  }, { passive: true });
+  bar.addEventListener('touchmove', function (e) {
+    if (!dragging) return;
+    var dx = e.touches[0].clientX - startX;
+    if (Math.abs(dx) > 8) moved = true;
+    if (!moved) return;
+    var min = tabGeom(0).left, max = tabGeom(tabs.length - 1).left;
+    x = Math.max(min - 14, Math.min(max + 14, dragX + dx));
+    place(x, 30);
+    var near = 0, best = 1e9;
+    tabs.forEach(function (t, i) {
+      var d = Math.abs(tabGeom(i).left - x);
+      if (d < best) { best = d; near = i; }
+      t.style.transform = 'scale(' + (1 + Math.max(0, .16 - d / 700)) + ')';
+    });
+    if (near !== cur) { cur = near; buzz(8); }
+  }, { passive: true });
+  bar.addEventListener('touchend', function () {
+    dragging = false;
+    tabs.forEach(function (t) { t.style.transform = ''; });
+    if (moved) { tabs[cur].click(); buzz(12); }
+    go(cur, true);
+  });
+
+  /* 页面方向感 + 列表交错入场 */
+  var order = { assets: 0, ledger: 1 };
+  var lastTab = 'assets';
+  new MutationObserver(function () {
+    tabs.forEach(function (t) {
+      if (t.classList.contains('is-on')) {
+        var name = t.getAttribute('data-tab');
+        if (name !== lastTab) {
+          var page = document.getElementById('page-' + name);
+          if (page) {
+            page.classList.remove('from-left', 'from-right');
+            page.classList.add(order[name] > order[lastTab] ? 'from-right' : 'from-left');
+            var cards = page.querySelectorAll('.hero,.stat,.chart-card,.rec,.item,.cat,.section-head');
+            cards.forEach(function (c, i) {
+              c.classList.remove('stagger-in'); void c.offsetWidth;
+              c.style.animationDelay = Math.min(i * 45, 360) + 'ms';
+              c.classList.add('stagger-in');
+            });
+          }
+          buzz(10);
+          lastTab = name;
+        }
+      }
+    });
+  }).observe(bar, { attributes: true, subtree: true, attributeFilter: ['class'] });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.rec,.item,.cat,.chip,.btn-main,.fab,.tab')) buzz(6);
+  }, true);
+
+  window.addEventListener('resize', function () { go(cur, false); });
+  setTimeout(function () { syncFromDom(); go(cur, false); }, 60);
+})();
+
+
+/* 开源地址 */
+(function () {
+  var b = document.getElementById('btnGithub');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var url = 'https://github.com/Mellowkai/numera';
+    try {
+      if (window.XiaoXuNative && XiaoXuNative.openUrl) { XiaoXuNative.openUrl(url); return; }
+    } catch (e) {}
+    window.open(url, '_blank');
+  });
+})();
+
+

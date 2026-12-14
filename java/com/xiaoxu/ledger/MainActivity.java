@@ -64,6 +64,11 @@ public class MainActivity extends Activity {
         window.setNavigationBarColor(Color.parseColor(night ? "#11150F" : "#FFFFFF"));
         applyLightBars(!night);
 
+        try {
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredRefreshRate = 120f;
+            getWindow().setAttributes(lp);
+        } catch (Exception ignored) {}
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor(night ? "#11150F" : "#F5F6F3"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -143,6 +148,28 @@ public class MainActivity extends Activity {
                         if (web != null) web.setBackgroundColor(c);
                     } catch (Exception ignored) {
                     }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void vibrate(final int ms) {
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null) {
+                    if (android.os.Build.VERSION.SDK_INT >= 26)
+                        v.vibrate(android.os.VibrationEffect.createOneShot(Math.max(1, Math.min(ms, 60)), android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                    else v.vibrate(Math.max(1, Math.min(ms, 60)));
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                    catch (Exception ignored) {}
                 }
             });
         }

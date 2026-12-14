@@ -1405,3 +1405,177 @@ input[type=date]{color:var(--ink);min-height:48px;}
   will-change:transform;
 }
 .viewer-body img.zoomed{transition:none;}
+
+/* ===== 玻璃拟态（v5.1） ===== */
+body{
+  background:
+    radial-gradient(560px 380px at 85% -60px, rgba(79,169,126,.38), transparent 65%),
+    radial-gradient(480px 360px at -80px 32%, rgba(47,138,99,.26), transparent 65%),
+    radial-gradient(520px 420px at 110% 78%, rgba(28,92,64,.34), transparent 65%),
+    linear-gradient(165deg, #17352a 0%, #0e2019 46%, #0a1712 100%);
+  background-attachment:fixed;
+  color:#EAF0E9;
+}
+html[data-theme="dark"]{
+  --card:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.13);
+  --seg-bg:rgba(255,255,255,.08);
+  --input-bg:rgba(255,255,255,.08);
+  --green-soft:rgba(79,169,126,.18);
+}
+.card,.chart-card,.mini,.item,.record,.cat-row,.session,.event-card,.memo-card,
+.hero,.summary,.stat-card,.asset-card,.ledger-card{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(255,255,255,.13) !important;
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 12px 32px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.tabbar{
+  left:14px;right:14px;bottom:calc(12px + var(--safe-b));
+  transform:none;width:auto;max-width:592px;margin:0 auto;
+  border-radius:26px;
+  background:rgba(20,38,30,.55) !important;
+  border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(22px) saturate(1.5);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:0 16px 40px rgba(0,0,0,.38);
+  padding:8px 12px;
+}
+.sheet{
+  background:rgba(18,34,27,.72) !important;
+  border:1px solid rgba(255,255,255,.14);
+  border-bottom:0;
+  backdrop-filter:blur(26px) saturate(1.5);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5);
+}
+.sheet-mask{background:rgba(6,14,10,.45);backdrop-filter:blur(3px);}
+.overlay{
+  background:
+    radial-gradient(560px 380px at 85% -60px, rgba(79,169,126,.34), transparent 65%),
+    linear-gradient(165deg, #17352a 0%, #0e2019 46%, #0a1712 100%) !important;
+}
+input,textarea,select{
+  background:rgba(255,255,255,.08) !important;
+  border:1px solid rgba(255,255,255,.13) !important;
+  color:#EAF0E9 !important;
+}
+.chip,.seg,.cat-chip{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);
+}
+/* 修复：编辑表单层级低于二级页面 */
+.sheet-mask{z-index:60;}
+.sheet{z-index:61;}
+.pop-mask{z-index:64;}
+.pop{z-index:65;}
+.rec,.cat,.stat,.setting-row,.cat-manage-item,.month-row{
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(255,255,255,.13) !important;
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 12px 32px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.hero,.cat-hero{
+  background:linear-gradient(140deg, rgba(47,138,99,.55), rgba(18,58,44,.65)) !important;
+  border:1px solid rgba(255,255,255,.18) !important;
+  backdrop-filter:blur(20px) saturate(1.5);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);
+}
+.segmented,.scope-switch{background:rgba(255,255,255,.08) !important;backdrop-filter:blur(12px);}
+
+/* ===== 液态玻璃底栏 + 全局交互 ===== */
+.tabbar{overflow:visible;}
+.tab{position:relative;z-index:2;transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s;}
+.tab.is-on{transform:translateY(-2px) scale(1.08);}
+.tab:active{transform:scale(.92);}
+.glass-bubble{
+  position:absolute;top:6px;bottom:6px;left:0;width:80px;border-radius:22px;z-index:1;
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 55%,rgba(79,169,126,.16));
+  border:1px solid rgba(255,255,255,.35);
+  backdrop-filter:blur(6px) saturate(1.8) brightness(1.15);
+  -webkit-backdrop-filter:blur(6px) saturate(1.8) brightness(1.15);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.55),
+    inset 0 -8px 14px rgba(79,169,126,.18),
+    inset 2px 0 3px rgba(255,120,120,.22),
+    inset -2px 0 3px rgba(120,180,255,.22),
+    0 10px 24px rgba(0,0,0,.32);
+  pointer-events:none;will-change:transform,width;
+}
+.page.is-active{animation:pageIn .38s cubic-bezier(.22,.9,.28,1);}
+.page.from-left{animation-name:pageInL;}
+.page.from-right{animation-name:pageInR;}
+@keyframes pageInL{from{opacity:0;transform:translateX(-26px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes pageInR{from{opacity:0;transform:translateX(26px) scale(.99)}to{opacity:1;transform:none}}
+.rec,.item,.cat,.stat,.chart-card,.hero,.setting-row{
+  transition:transform .22s cubic-bezier(.34,1.4,.64,1),box-shadow .22s;
+}
+.rec:active,.item:active,.cat:active,.stat:active,.setting-row:active{transform:scale(.972);}
+.chip{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s;}
+.chip:active{transform:scale(.9);}
+.btn-main,.btn-ghost,.btn-danger{transition:transform .18s cubic-bezier(.34,1.56,.64,1);}
+.btn-main:active,.btn-ghost:active,.btn-danger:active{transform:scale(.955);}
+.fab{transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s;}
+.fab:active{transform:scale(.88) rotate(45deg);}
+.sheet{transition:transform .42s cubic-bezier(.25,1.15,.35,1);}
+.overlay{animation:overlayIn .34s cubic-bezier(.22,.9,.28,1);}
+@keyframes overlayIn{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+.stagger-in{animation:staggerIn .45s cubic-bezier(.22,.9,.28,1) both;}
+@keyframes staggerIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+/* 修复 WebView 毛玻璃+位移动画重影：页面/卡片入场只做透明度 */
+.page.is-active,.page.from-left,.page.from-right{animation:pageFade .3s ease;}
+@keyframes pageFade{from{opacity:0}to{opacity:1}}
+.stagger-in{animation:staggerFade .4s ease both;}
+@keyframes staggerFade{from{opacity:0}to{opacity:1}}
+.glass-bubble{top:8px;bottom:8px;}
+.glass-bubble{top:10px;bottom:10px;border-radius:20px;}
+.tab{gap:2px;padding:7px 0;}
+
+/* 性能：列表卡片去掉实时模糊（卡顿主因），只保留底栏/表单/hero 玻璃 */
+.rec,.item,.cat,.stat,.setting-row,.cat-manage-item,.month-row,.chart-card,.mini{
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  background:rgba(255,255,255,.075) !important;
+}
+.hero,.cat-hero{backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);}
+.tabbar{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);}
+.sheet{backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);}
+.glass-bubble{backdrop-filter:blur(4px) saturate(1.7) brightness(1.12);-webkit-backdrop-filter:blur(4px) saturate(1.7) brightness(1.12);transform:translate3d(0,0,0);}
+
+/* ===== v5.1.1 流畅优先：关实时模糊，提亮配色 ===== */
+*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+body{
+  background:
+    radial-gradient(620px 420px at 88% -80px, rgba(110,205,160,.42), transparent 65%),
+    radial-gradient(520px 400px at -90px 30%, rgba(80,180,135,.30), transparent 65%),
+    linear-gradient(165deg, #245c46 0%, #173d2e 48%, #122e23 100%);
+  background-attachment:fixed;
+}
+.overlay{background:linear-gradient(165deg,#245c46 0%,#173d2e 48%,#122e23 100%) !important;}
+.card,.chart-card,.mini,.item,.rec,.cat,.stat,.setting-row,.cat-manage-item,.month-row{
+  background:rgba(255,255,255,.10) !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.hero,.cat-hero{background:linear-gradient(140deg,#2f9e6e,#1c6b4a) !important;}
+.tabbar{background:rgba(24,52,40,.92) !important;}
+.glass-bubble{background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.12) 55%,rgba(110,205,160,.25));}
+.sheet{background:#1b4232 !important;}
+.page.is-active,.page.from-left,.page.from-right{animation:none;}
+.stagger-in{animation:none;}
+
+/* 编辑表单实底，杜绝透字重影 */
+.sheet{background:#173d2e !important;border:1px solid rgba(255,255,255,.16);border-bottom:0;}
+.sheet-mask{background:rgba(4,12,8,.55) !important;}
+.sheet{overscroll-behavior:contain;}
+.overlay{overscroll-behavior:contain;}
+
+/* 排序菜单：实底 + 层级修正（遮罩不能盖住菜单） */
+.pop-mask{z-index:44 !important;}
+.sort-pop{z-index:45 !important;background:#1e4a38 !important;border:1px solid rgba(255,255,255,.18);}
+
+/* 分类条：柔和轨道 + 光泽填充 */
+.cat-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.10) !important;}
+.cat-bar i{border-radius:6px;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%);}

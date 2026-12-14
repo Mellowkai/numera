@@ -17,7 +17,7 @@
     <div class="top-right">
       <span class="top-date" id="topDate"></span>
       <button class="icon-btn" id="btnSettings" aria-label="设置">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M10.3 4.1a1.8 1.8 0 0 1 3.4 0l.3 1.6 1.5-.6a1.8 1.8 0 0 1 2.4 2.4l-.6 1.5 1.6.3a1.8 1.8 0 0 1 0 3.4l-1.6.3.6 1.5a1.8 1.8 0 0 1-2.4 2.4l-1.5-.6-.3 1.6a1.8 1.8 0 0 1-3.4 0l-.3-1.6-1.5.6a1.8 1.8 0 0 1-2.4-2.4l.6-1.5-1.6-.3a1.8 1.8 0 0 1 0-3.4l1.6-.3-.6-1.5a1.8 1.8 0 0 1 2.4-2.4l1.5.6z"/><circle cx="12" cy="12" r="2.6"/></svg>
       </button>
     </div>
   </header>
@@ -118,67 +118,6 @@
       </div>
     </section>
 
-    <!-- ================= 计时 ================= -->
-    <section class="page" id="page-timer">
-      <div class="timer">
-        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
-          <circle class="ring-bg" cx="120" cy="120" r="104"></circle>
-          <circle class="ring-fg" id="ringFg" cx="120" cy="120" r="104"></circle>
-        </svg>
-        <div class="timer-inner">
-          <div class="timer-time" id="timerTime">00:00:00</div>
-          <div class="timer-state" id="timerState">准备开始</div>
-        </div>
-      </div>
-
-      <div class="timer-actions">
-        <button class="btn-main" id="btnTimer">开始</button>
-        <button class="btn-ghost" id="btnReset">重置</button>
-      </div>
-
-      <div class="mini">
-        <div class="mini-item">
-          <b id="todayFocus">0m</b>
-          <span>今日累计</span>
-        </div>
-        <div class="mini-line"></div>
-        <div class="mini-item">
-          <b id="todayCount">0</b>
-          <span>今日次数</span>
-        </div>
-      </div>
-
-      <div class="section-head">
-        <h2>专注趋势</h2>
-        <span class="section-note">近 14 天</span>
-      </div>
-      <div class="chart-card slim">
-        <div class="bar-chart" id="focusChart"></div>
-      </div>
-
-      <div class="section-head">
-        <h2>日子</h2>
-        <span class="section-note">点卡片编辑</span>
-      </div>
-      <div class="event-strip" id="eventStrip"></div>
-
-      <div class="section-head">
-        <h2>备忘</h2>
-        <span class="section-note">点卡片编辑</span>
-      </div>
-      <div class="event-strip" id="memoStrip"></div>
-
-      <div class="section-head">
-        <h2>专注记录</h2>
-        <span class="section-note" id="sessionNote">点记录可删除</span>
-      </div>
-      <div class="sessions" id="sessionList"></div>
-      <div class="empty" id="sessionEmpty" hidden>
-        <div class="empty-mark">⌁</div>
-        <p>还没有记录</p>
-        <span>开始一次专注，时间会留在这里</span>
-      </div>
-    </section>
 
   </main>
 
@@ -192,10 +131,6 @@
     <button class="tab" data-tab="ledger">
       <svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg>
       <span>记账</span>
-    </button>
-    <button class="tab" data-tab="timer">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
-      <span>计时</span>
     </button>
   </nav>
 
@@ -494,14 +429,6 @@
     <div class="form" id="settingsPanel" hidden>
       <div class="sheet-title">设置</div>
 
-      <div class="field">
-        <span>外观</span>
-        <div class="chips" id="themeChips">
-          <button type="button" class="chip" data-theme="auto">跟随系统</button>
-          <button type="button" class="chip" data-theme="light">浅色</button>
-          <button type="button" class="chip" data-theme="dark">深色</button>
-        </div>
-      </div>
 
       <div class="settings-list">
         <button type="button" class="setting-row" id="btnCats">
@@ -529,9 +456,14 @@
           <span class="setting-main"><b>恢复备份</b><i>从 JSON 文件导入（覆盖当前数据）</i></span>
           <span class="setting-go">›</span>
         </button>
+        <button type="button" class="setting-row" id="btnGithub">
+          <span class="setting-ic">⌥</span>
+          <span class="setting-main"><b>开源地址</b><i>github.com/Mellowkai/numera</i></span>
+          <span class="setting-go">›</span>
+        </button>
       </div>
 
-      <div class="about">Numera —— 数字有序，账目清晰<span class="about-sub">v3.0 · 数据只保存在本机</span></div>
+      <div class="about">Numera —— 数字有序，账目清晰<span class="about-sub">v5.1 · 数据只保存在本机</span></div>
     </div>
 
   </div>

@@ -6,7 +6,7 @@
 
 ## 下载安装
 
-到 [Releases](https://github.com/Mellowkai/numera/releases) 下载 `numera-5.0.apk` 直接安装（Android 6.0+）。
+到 [Releases](https://github.com/Mellowkai/numera/releases) 下载 `numera-5.1.apk` 直接安装（Android 6.0+）。
 
 ## 界面预览
 
@@ -26,8 +26,8 @@
 - **统计报表**：按月汇总收支，分类占比一清二楚
 - **图片附件**：账单可以附照片，发票、小票随手存
 - **导入导出**：JSON 备份与恢复，数据自己掌控，换机不丢账
-- **专注计时**：计时器 + 近 14 天专注趋势
-- **深色模式**：跟随系统自动切换
+- **液态玻璃底栏**：可拖动的玻璃泡导航，弹簧滑动带震动反馈
+- **深色玻璃拟态**：深绿光晕背景 + 半透明玻璃卡片
 
 ## 技术实现
 
@@ -53,10 +53,10 @@ build.sh              一键构建脚本
 KEYSTORE_PASS=你的密码 sh build.sh
 ```
 
-产物为 `xiaoxu-5.0.apk`。签名文件 `xiaoxu.keystore` 未包含在仓库中，首次构建会自动生成；覆盖升级必须使用同一把钥匙，请妥善保管。
+产物为 `xiaoxu-5.1.apk`。签名文件 `xiaoxu.keystore` 未包含在仓库中，首次构建会自动生成；覆盖升级必须使用同一把钥匙，请妥善保管。
 
 ## 说明
 
 - 包名：`com.xiaoxu.ledger`
-- 版本：5.0（versionCode 32）
+- 版本：5.1（versionCode 51）
 - 本 App 不联网、不收集任何数据

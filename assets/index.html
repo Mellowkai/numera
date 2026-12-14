@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F3">
+<meta name="color-scheme" content="light dark">
+<title>Numera</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="top">
+    <div class="brand-wrap"><div class="brand"><span class="b1">num</span><span class="b2">era</span><span class="brand-dot"></span></div><div class="tagline">数字有序，账目清晰</div></div>
+    <div class="top-right">
+      <span class="top-date" id="topDate"></span>
+      <button class="icon-btn" id="btnSettings" aria-label="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+
+    <!-- ================= 资产 ================= -->
+    <section class="page is-active" id="page-assets">
+      <div class="hero">
+        <div class="hero-row">
+          <span class="hero-label">我的资产</span>
+          <span class="hero-badge" id="assetBadge">0 件在用</span>
+        </div>
+        <div class="hero-amount" id="assetTotal">¥0.00</div>
+        <div class="hero-foot">
+          <span class="hero-foot-label">日均成本</span>
+          <span class="hero-foot-value" id="assetDaily">¥0.00 / 天</span>
+          <span class="hero-go" id="openAssetStats" aria-label="资产分析">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="segmented" id="assetFilter">
+          <button class="seg is-on" data-filter="active">在用</button>
+          <button class="seg" data-filter="retired">退役</button>
+          <button class="seg" data-filter="all">全部</button>
+        </div>
+        <span class="filter-hint" id="filterHint" hidden>全部物品</span>
+        <button class="sort-trigger" id="sortTrigger" aria-label="排序">
+          <span id="sortLabel">时间</span>
+          <svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+      </div>
+
+      <div class="pop-mask" id="popMask" hidden></div>
+      <div class="sort-pop" id="sortPop" hidden>
+        <button type="button" data-sort="time"><span>购买时间</span><i>✓</i></button>
+        <button type="button" data-sort="price"><span>价格高低</span><i>✓</i></button>
+      </div>
+
+      <div class="grid" id="assetList"></div>
+
+      <div class="empty" id="assetEmpty" hidden>
+        <div class="empty-mark">⌁</div>
+        <p>还没有记录</p>
+        <span>点右下角的 + 添加第一件物品</span>
+      </div>
+    </section>
+
+    <!-- ================= 记账 ================= -->
+    <section class="page" id="page-ledger">
+      <div class="stat" id="statCard">
+        <div class="stat-top">
+          <span class="stat-label-row">
+            <button type="button" class="month-nav" id="prevMonth" aria-label="上个月">‹</button>
+            <span class="stat-label" id="monthLabel">本月支出</span>
+            <button type="button" class="month-nav" id="nextMonth" aria-label="下个月">›</button>
+            <span class="stat-count" id="monthCount">0 笔</span>
+          </span>
+          <div class="scope-switch" id="scopeSwitch">
+            <button type="button" data-scope="today">今日</button>
+            <button type="button" data-scope="week">本周</button>
+            <button type="button" data-scope="month" class="is-on">本月</button>
+          </div>
+        </div>
+        <div class="stat-amount" id="monthTotal">¥0.00</div>
+        <div class="stat-sub" id="todayTotal">今日 ¥0.00</div>
+        <div class="week-strip">
+          <span>本周 <b id="weekNow">¥0</b></span>
+          <span>上周 <b id="weekPrev">¥0</b></span>
+          <span class="week-delta" id="weekDelta"></span>
+        </div>
+        <button class="stat-link" id="openStats">
+          <span>消费趋势 · 分类占比</span>
+          <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h2>分类汇总</h2>
+        <span class="section-note" id="catNote">按月 · 点记录可编辑</span>
+      </div>
+      <div class="cats" id="catSummary"></div>
+      <div class="cats-empty" id="catEmpty" hidden>本月还没有支出</div>
+
+      <div class="section-head">
+        <h2>流水</h2>
+        <span class="section-note" id="recordNote"></span>
+      </div>
+      <div class="records" id="recordList"></div>
+
+      <div class="empty" id="recordEmpty" hidden>
+        <div class="empty-mark">⌁</div>
+        <p>还没有记账</p>
+        <span>点右下角的 + 记一笔</span>
+      </div>
+    </section>
+
+    <!-- ================= 计时 ================= -->
+    <section class="page" id="page-timer">
+      <div class="timer">
+        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="ring-bg" cx="120" cy="120" r="104"></circle>
+          <circle class="ring-fg" id="ringFg" cx="120" cy="120" r="104"></circle>
+        </svg>
+        <div class="timer-inner">
+          <div class="timer-time" id="timerTime">00:00:00</div>
+          <div class="timer-state" id="timerState">准备开始</div>
+        </div>
+      </div>
+
+      <div class="timer-actions">
+        <button class="btn-main" id="btnTimer">开始</button>
+        <button class="btn-ghost" id="btnReset">重置</button>
+      </div>
+
+      <div class="mini">
+        <div class="mini-item">
+          <b id="todayFocus">0m</b>
+          <span>今日累计</span>
+        </div>
+        <div class="mini-line"></div>
+        <div class="mini-item">
+          <b id="todayCount">0</b>
+          <span>今日次数</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>专注趋势</h2>
+        <span class="section-note">近 14 天</span>
+      </div>
+      <div class="chart-card slim">
+        <div class="bar-chart" id="focusChart"></div>
+      </div>
+
+      <div class="section-head">
+        <h2>日子</h2>
+        <span class="section-note">点卡片编辑</span>
+      </div>
+      <div class="event-strip" id="eventStrip"></div>
+
+      <div class="section-head">
+        <h2>备忘</h2>
+        <span class="section-note">点卡片编辑</span>
+      </div>
+      <div class="event-strip" id="memoStrip"></div>
+
+      <div class="section-head">
+        <h2>专注记录</h2>
+        <span class="section-note" id="sessionNote">点记录可删除</span>
+      </div>
+      <div class="sessions" id="sessionList"></div>
+      <div class="empty" id="sessionEmpty" hidden>
+        <div class="empty-mark">⌁</div>
+        <p>还没有记录</p>
+        <span>开始一次专注，时间会留在这里</span>
+      </div>
+    </section>
+
+  </main>
+
+  <button class="fab" id="fab" aria-label="添加">+</button>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab is-on" data-tab="assets">
+      <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></svg>
+      <span>资产</span>
+    </button>
+    <button class="tab" data-tab="ledger">
+      <svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg>
+      <span>记账</span>
+    </button>
+    <button class="tab" data-tab="timer">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+      <span>计时</span>
+    </button>
+  </nav>
+
+  <!-- ================= 资产分析 ================= -->
+  <section class="overlay" id="assetPage" hidden>
+    <div class="overlay-head">
+      <button class="back-btn" id="assetBack" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <h1>资产分析</h1>
+      <span class="overlay-spacer"></span>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-label">总资产走势</div>
+          <div class="chart-total" id="cumTotal">¥0.00</div>
+        </div>
+        <div class="chart-avg" id="cumNote">近 12 个月累计购入</div>
+      </div>
+      <div class="chart-body" id="cumChart"></div>
+      <div class="chart-axis" id="cumAxis"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-label">日均成本排行</div>
+          <div class="chart-total" id="dailyTotal">¥0.00</div>
+        </div>
+        <div class="chart-avg">元 / 天</div>
+      </div>
+      <div class="rank" id="dailyRank"></div>
+      <div class="cats-empty" id="rankEmpty" hidden>还没有在用的物品</div>
+    </div>
+  </section>
+
+  <!-- ================= 统计二级页 ================= -->
+  <section class="overlay" id="statsPage" hidden>
+    <div class="overlay-head">
+      <button class="back-btn" id="statsBack" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <h1>统计</h1>
+      <span class="overlay-spacer"></span>
+    </div>
+
+    <div class="month-row">
+      <button type="button" class="month-nav" id="statsPrev" aria-label="上个月">‹</button>
+      <span class="month-title" id="statsMonth">2026 年 11 月</span>
+      <button type="button" class="month-nav" id="statsNext" aria-label="下个月">›</button>
+    </div>
+
+    <div class="segmented overlay-seg" id="rangeSeg">
+      <button class="seg is-on" data-mode="day">日</button>
+      <button class="seg" data-mode="week">周</button>
+      <button class="seg" data-mode="month">月</button>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-label" id="chartLabel">近 14 天</div>
+          <div class="chart-total" id="chartTotal">¥0.00</div>
+        </div>
+        <div class="chart-avg" id="chartAvg">0 笔</div>
+      </div>
+      <div class="chart-delta" id="chartDelta" hidden>
+        <span class="delta-pill" id="deltaPill">—</span>
+        <span class="delta-text" id="deltaText"></span>
+      </div>
+      <div class="chart-body" id="lineChart"></div>
+      <div class="chart-axis" id="lineAxis"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-label">分类占比</div>
+          <div class="chart-total" id="pieTotal">¥0.00</div>
+        </div>
+      </div>
+
+      <div class="bucket-nav" id="bucketNav">
+        <button type="button" class="bucket-btn" id="bucketPrev" aria-label="上一个">‹</button>
+        <span class="bucket-label" id="bucketLabel">今天</span>
+        <button type="button" class="bucket-btn" id="bucketNext" aria-label="下一个">›</button>
+      </div>
+      <div class="pie-wrap">
+        <div class="pie" id="pieChart"></div>
+        <div class="legend" id="pieLegend"></div>
+      </div>
+      <div class="cats-empty" id="pieEmpty" hidden>这段时间还没有支出</div>
+    </div>
+  </section>
+
+  <!-- ================= 分类详情 ================= -->
+  <section class="overlay" id="catPage" hidden>
+    <div class="overlay-head">
+      <button class="back-btn" id="catBack" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <h1 id="catTitle">分类</h1>
+      <span class="overlay-spacer"></span>
+    </div>
+
+    <div class="cat-hero">
+      <div class="cat-hero-head">
+        <span class="cat-hero-emoji" id="catEmoji">🍜</span>
+        <span class="cat-hero-meta" id="catMeta">本月 · 0 笔</span>
+      </div>
+      <div class="cat-hero-amount" id="catAmount">¥0.00</div>
+      <div class="cat-hero-sub" id="catAvg">日均 ¥0.00</div>
+    </div>
+
+    <div class="section-head"><h2>流水</h2></div>
+    <div class="records" id="catRecords"></div>
+    <div class="cats-empty" id="catRecordsEmpty" hidden>这个分类本月还没有记录</div>
+  </section>
+
+  <!-- ================= 图片查看 ================= -->
+  <section class="overlay viewer" id="viewer" hidden>
+    <div class="viewer-head">
+      <button class="back-btn" id="viewerBack" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="viewer-actions">
+        <button class="viewer-btn" id="viewerSave">保存</button>
+        <button class="viewer-btn danger" id="viewerDelete">删除</button>
+      </div>
+    </div>
+    <div class="viewer-body" id="viewerBody"></div>
+  </section>
+
+  <!-- ================= 底部表单 ================= -->
+  <div class="sheet-mask" id="sheetMask" hidden></div>
+  <div class="sheet" id="sheet">
+    <div class="sheet-grip"></div>
+
+    <!-- 物品表单 -->
+    <form class="form" id="itemForm" hidden>
+      <div class="sheet-title" id="itemTitle">添加物品</div>
+
+      <label class="field">
+        <span>名称</span>
+        <input type="text" id="itemName" maxlength="24" placeholder="例如：iPad Air" autocomplete="off">
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>价格</span>
+          <div class="field-money">
+            <i>¥</i><input type="number" id="itemPrice" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+          </div>
+        </label>
+        <label class="field">
+          <span>购买日期</span>
+          <input type="date" id="itemDate">
+        </label>
+      </div>
+
+      <div class="field">
+        <span>分类</span>
+        <div class="chips" id="itemCats"></div>
+      </div>
+
+      <label class="field">
+        <span>备注</span>
+        <textarea id="itemNote" rows="2" maxlength="200" placeholder="购买渠道、保修、序列号…"></textarea>
+      </label>
+
+      <div class="field">
+        <span>凭证 · 发票</span>
+        <div class="thumbs" id="itemImages"></div>
+      </div>
+
+      <button type="button" class="retire-toggle" id="itemRetire" hidden>标记为已退役</button>
+
+      <div class="sheet-actions">
+        <button type="submit" class="btn-main" id="itemSave">保存</button>
+        <button type="button" class="btn-danger" id="itemDelete" hidden>删除</button>
+      </div>
+    </form>
+
+    <!-- 记账表单 -->
+    <form class="form" id="recordForm" hidden>
+      <div class="sheet-title" id="recordTitle">记一笔</div>
+
+      <label class="field">
+        <span>花在哪</span>
+        <input type="text" id="recordName" maxlength="24" placeholder="例如：早饭" autocomplete="off">
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>金额</span>
+          <div class="field-money">
+            <i>¥</i><input type="number" id="recordAmount" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+          </div>
+        </label>
+        <label class="field">
+          <span>日期</span>
+          <input type="date" id="recordDate">
+        </label>
+      </div>
+
+      <div class="field">
+        <span>分类</span>
+        <div class="chips" id="recordCats"></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="submit" class="btn-main" id="recordSave">保存</button>
+        <button type="button" class="btn-danger" id="recordDelete" hidden>删除</button>
+      </div>
+    </form>
+
+    <!-- 分类管理 -->
+    <div class="form" id="catPanel" hidden>
+      <div class="sheet-title">分类管理</div>
+
+      <div class="segmented small" id="catKindSeg">
+        <button class="seg is-on" data-kind="item">物品</button>
+        <button class="seg" data-kind="exp">记账</button>
+      </div>
+
+      <div class="cat-manage" id="catManageList"></div>
+
+      <label class="field">
+        <span>新增分类</span>
+        <input type="text" id="newCatName" maxlength="8" placeholder="例如：平板 / 通讯" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span>图标</span>
+        <div class="chips emoji" id="newCatEmoji"></div>
+      </div>
+
+      <div class="field" id="newCatColorField">
+        <span>颜色</span>
+        <div class="chips" id="newCatColor"></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn-main" id="addCatBtn">添加分类</button>
+      </div>
+    </div>
+
+    <!-- 日子 -->
+    <form class="form" id="eventForm" hidden>
+      <div class="sheet-title" id="eventSheetTitle">添加日子</div>
+
+      <label class="field">
+        <span>名称</span>
+        <input type="text" id="eventTitle" maxlength="12" placeholder="例如：戴保持器 / 复诊" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>日期</span>
+        <input type="date" id="eventDate">
+      </label>
+
+      <div class="field">
+        <span>类型</span>
+        <div class="chips" id="eventKind">
+          <button type="button" class="chip is-on" data-kind="up">正数 · 第几天</button>
+          <button type="button" class="chip" data-kind="down">倒数 · 还有几天</button>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="submit" class="btn-main">保存</button>
+        <button type="button" class="btn-danger" id="eventDelete" hidden>删除</button>
+      </div>
+    </form>
+
+    <!-- 备忘 -->
+    <form class="form" id="memoForm" hidden>
+      <div class="sheet-title" id="memoSheetTitle">添加备忘</div>
+
+      <label class="field">
+        <span>内容</span>
+        <textarea id="memoText" rows="3" maxlength="60" placeholder="例如：今晚换保持器清洁片"></textarea>
+      </label>
+
+      <button type="button" class="retire-toggle" id="memoPin" hidden>置顶显示</button>
+
+      <div class="sheet-actions">
+        <button type="submit" class="btn-main">保存</button>
+        <button type="button" class="btn-danger" id="memoDelete" hidden>删除</button>
+      </div>
+    </form>
+
+    <!-- 设置 -->
+    <div class="form" id="settingsPanel" hidden>
+      <div class="sheet-title">设置</div>
+
+      <div class="field">
+        <span>外观</span>
+        <div class="chips" id="themeChips">
+          <button type="button" class="chip" data-theme="auto">跟随系统</button>
+          <button type="button" class="chip" data-theme="light">浅色</button>
+          <button type="button" class="chip" data-theme="dark">深色</button>
+        </div>
+      </div>
+
+      <div class="settings-list">
+        <button type="button" class="setting-row" id="btnCats">
+          <span class="setting-ic">◈</span>
+          <span class="setting-main"><b>分类管理</b><i>添加你自己的分类</i></span>
+          <span class="setting-go">›</span>
+        </button>
+        <button type="button" class="setting-row" id="btnCsvRecords">
+          <span class="setting-ic">⊞</span>
+          <span class="setting-main"><b>导出流水 CSV</b><i>可用 Excel 打开</i></span>
+          <span class="setting-go">›</span>
+        </button>
+        <button type="button" class="setting-row" id="btnCsvAssets">
+          <span class="setting-ic">⊞</span>
+          <span class="setting-main"><b>导出资产 CSV</b><i>含购买日期、价格、日均</i></span>
+          <span class="setting-go">›</span>
+        </button>
+        <button type="button" class="setting-row" id="btnExport">
+          <span class="setting-ic">↧</span>
+          <span class="setting-main"><b>导出备份</b><i>保存为 JSON 到「下载」</i></span>
+          <span class="setting-go">›</span>
+        </button>
+        <button type="button" class="setting-row" id="btnImport">
+          <span class="setting-ic">↥</span>
+          <span class="setting-main"><b>恢复备份</b><i>从 JSON 文件导入（覆盖当前数据）</i></span>
+          <span class="setting-go">›</span>
+        </button>
+      </div>
+
+      <div class="about">Numera —— 数字有序，账目清晰<span class="about-sub">v3.0 · 数据只保存在本机</span></div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

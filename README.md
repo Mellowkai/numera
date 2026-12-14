@@ -13,9 +13,9 @@
 <p align="center">
   <img src="docs/screenshots/assets.png" width="19%" alt="资产" />
   <img src="docs/screenshots/ledger.png" width="19%" alt="记账" />
+  <img src="docs/screenshots/stats.png" width="19%" alt="统计" />
   <img src="docs/screenshots/stats-month.png" width="19%" alt="月统计" />
-  <img src="docs/screenshots/stats-week.png" width="19%" alt="周统计" />
-  <img src="docs/screenshots/timer.png" width="19%" alt="专注计时" />
+  <img src="docs/screenshots/settings.png" width="19%" alt="设置" />
 </p>
 
 ## 功能
